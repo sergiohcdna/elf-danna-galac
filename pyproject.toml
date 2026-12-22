@@ -6,12 +6,13 @@ build-backend = "setuptools.build_meta"
 authors = [
   {name  = "Sergio Hernandez Cadena",email = "skerzot@ciencias.unam.mx"},
   {name  = "Arlette Melo Galindo",email = "arlettemega@gmail.com"},
-  {name  = "Miguel Sanchez Conde",email = "miguel.sanchezconde@uam.es"}
+  {name  = "Miguel Sanchez Conde",email = "miguel.sanchezconde@uam.es"},
+  {name  = "Hao Zhou",email = "hao_zhou@sjtu.edu.cn"}
 ]
 
 name = "elfdannagalac"
 version = "0.2.0"
-description = "Invoking a witch (or wizard?) to search for the black relics in clusters of galaxies!"
+description = "Invoking a witch (or wizard?) to search for the DM-RELICs in clusters of galaxies!"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -20,7 +21,10 @@ dependencies = [
     "numpy",
     "loguru",
     "scipy",
-    "ebltable"
+    "ebltable",
+    "pyarrow",
+    "pandas",
+    "tqdm"
 ]
 
 [tool.setuptools.packages.find]

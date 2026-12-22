@@ -17,8 +17,7 @@ from astropy.constants import G
 from astropy.coordinates import SkyCoord
 from astropy.cosmology import FlatLambdaCDM
 
-from ..astrofactors.jfactor import luminosity_anna_nfw,luminosity_anna_nfw_tot
-from ..astrofactors.dfactor import luminosity_decay_nfw
+from ..astrofactors import jfactor,dfactor
 from .concentrations import get_c,get_c_sub
 from .profiles import get_rhosat,get_enclosed_mass_nfw,NFW_profile
 from .smooth import get_smooth_dm_density
@@ -439,7 +438,7 @@ class DMHalo():
 
         if self._dmprofile.lower() == "nfw":
 
-            e_tot = luminosity_anna_nfw(
+            e_tot = jfactor.luminosity_anna_nfw(
                 self._r200,
                 self._rs,
                 self._rhos,
@@ -459,7 +458,7 @@ class DMHalo():
 
         if self._dmprofile.lower() == "nfw":
 
-            e_tot = luminosity_anna_nfw_tot(
+            e_tot = jfactor.luminosity_anna_nfw_tot(
                 self._r200,
                 self._rs,
                 self._rhos,
@@ -481,7 +480,7 @@ class DMHalo():
 
         if self._dmprofile.lower() == "nfw":
 
-            e_tot = luminosity_decay_nfw(
+            e_tot = dfactor.luminosity_decay_nfw(
                 self._r200,
                 self._rs,
                 self._rhos,

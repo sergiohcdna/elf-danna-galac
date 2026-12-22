@@ -177,14 +177,14 @@ def main():
         help="Minimum scale of the turbulence field [kpc]",
         type=float,
         required=True,
-        metavar="0.02 Mpc"
+        metavar="20 kpc"
     )
     src.add_argument(
         "--lmax",
         help="Maximum scale of the turbulence field [kpc]",
         type=float,
         required=True,
-        metavar="0.15 Mpc"
+        metavar="150 kpc"
     )
     src.add_argument(
         "--eta_index",
@@ -198,7 +198,7 @@ def main():
         help="Value of the electron density core radius [kpc]",
         type=float,
         required=True,
-        metavar="0.25 Mpc"
+        metavar="250 kpc"
     )
     src.add_argument(
         "--diff_epsilon",
@@ -236,7 +236,8 @@ def main():
         help="Maximum number of tries for source sampling",
         type=float,
         required=False,
-        metavar=100000
+        metavar=100000,
+        default=100000
     )
     src.add_argument(
         "--chunksize",
@@ -251,7 +252,7 @@ def main():
         help='Output file name [parquet]',
         type=Path,
         required=False,
-        default='output.fits'
+        default='output.parquet'
     )
     src.add_argument(
         '--odir',
@@ -277,7 +278,7 @@ def main():
     msg = "Unknown file extension to save results"
     assert str(
         args.ofname
-    ).lower().endswith(("parquet")),logger.error(msg)
+    ).lower().endswith((".parquet")),logger.error(msg)
 
     logger.info(f"Preparing simulation for DM {args.process} in a cluster")
 

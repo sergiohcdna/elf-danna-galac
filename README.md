@@ -1,15 +1,16 @@
 # elf-danna-galac
 
-Invoking a witch (or wizard?) to search for the black relics in galaxy clusters!
+Invoking a witch (or wizard?) to search for the DM-RELICs in galaxy clusters!
 
 Science Package to compute the expected photon flux from the propagation and diffusion of electrons/positrons produced through dark matter (DM) annihilation/decay in galaxy clusters.
-The name of this science project is the acronym for ELectron Flux induced by Dark matter ANNihilation And decay in GALAxy Clusters.
+The name of this science project is the acronym for ELectron Flux induced by Dark matter ANNihilation And decay in the Galaxy and Clusters of galaxies.
 
 ### Authors
 
 1. Arlette Melo Galindo (IFT-UAM)
 2. Miguel A. Sánchez Conde (IFT-UAM)
 3. Sergio Hernández Cadena (TDLI-SJTU)
+4. Hao Zhou (TDLI-SJTU)
 
 
 ## Basic idea
@@ -22,7 +23,36 @@ We use `CRpropa` to estimate the photon flux obtained from the diffusion of elec
 
 ## Installation
 
-For convenience we provide the instructions to install the whole package including `CRpropa`. Installation was done in a remote server with Linux. Please note that, as for now, we use `"python 3.10.14"` and `"numpy == 1.26.4"` to be able to run `CRpropa`.
+For convenience we provide the instructions to install the whole package including `CRpropa`. Installation was done in a remote server with Linux.
+
+### Installation with pixi
+
+Supported platforms: macOS on Apple Silicon (`osx-arm64`) and Linux x86-64 (`linux-64`).
+
+1. Install [pixi](https://pixi.sh) (no root needed), then open a new terminal:
+
+   ```bash
+   curl -fsSL https://pixi.sh/install.sh | bash
+   ```
+
+   On macOS, also install the Command Line Tools: `xcode-select --install`
+
+2. Get the code and install it:
+
+   ```bash
+   git clone https://github.com/sergiohcdna/elf-danna-galac.git
+   cd elf-danna-galac
+   pixi install              # dependencies + elfdannagalac (editable)
+   pixi run build-crpropa    # once: compiles CRPropa 3.3.1, downloads ~260 MB of data
+   pixi run check            # checks that everything imports
+   ```
+
+3. Use it:
+
+   ```bash
+   pixi shell                # or open a shell in the environment
+   ```
+
 
 ### Installing `CRpropa`
 
@@ -141,7 +171,7 @@ Galaxy Cluster:
   --ncells 511          Odd Number of points in the spatial grid
   --maxtries 100000     Maximum number of tries for source sampling
   --chunksize 32        Size of chunks to compute grids
-  --ofname OFNAME       Output file name [fits,fits.gz]
+  --ofname OFNAME       Output file name [parquet]
   --odir ./             Output directory to save files
 ```
 
@@ -276,7 +306,7 @@ B(r) = B_0\left(\frac{n_e}{n_0}\right)^{\eta}
 $n_e$ can be determined from radio observations as well. Typically, a $\beta$ model is used to describe the observatoinal data:
 
 ```math
-n_e = n_0\left(1+\frac{r}{r_\text{c}}\right)^{-\frac{3\beta}{2}}
+n_e = n_0\left(1+\frac{r^2}{r^2_\text{c}}\right)^{-\frac{3\beta}{2}}
 ```
 
 To simulate the diffusion of electrons in a galaxy cluster, we model $B(r)$ in a cluster using `CRpropa`. We separate this in two steps. First, the turbulent magnetic field is computed over a grid covering the total spatial extension of the cluster. The rubulent field uses an instance of `SimpleGridTurbulence`, with appropiate $B_\text{RMS}$ and length scales $l_\text{min}$ and $l_\text{max}$. In a second step, the resulting turbulent field is scaled using a `Grid1f` object where the values are the ones obtained from $B(r)$ modulation function given previously.

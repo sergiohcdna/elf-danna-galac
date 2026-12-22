@@ -1,0 +1,62 @@
+# pixi environment for elf-danna-galac
+#
+# Works on Apple Silicon Macs (osx-arm64) and on Linux servers (linux-64, e.g. AlmaLinux).
+#
+#   pixi install                 # create the environment (+ editable install of elfdannagalac)
+#   pixi run build-crpropa       # one-time: compile and install CRPropa into the environment
+#   pixi run check               # quick test that crpropa and elfdannagalac import together
+#   pixi run diffedm --help      # run the cli-apps inside the environment
+#
+# Everything (including CRPropa and its data files) lives in .pixi/ inside the repository,
+# so deleting .pixi/ removes the whole installation.
+
+[workspace]
+name = "elf-danna-galac"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+# --- python packages used by elfdannagalac -------------------------------------------
+numpy = ">=1.26,<3"          # CRPropa 3.3.x supports numpy 1.26 - 2.x
+scipy = "*"
+astropy = "*"
+matplotlib = "*"
+pandas = "*"
+pyarrow = "*"
+loguru = "*"
+tqdm = "*"
+jupyterlab = "*"
+ipykernel = "*"
+# --- toolchain and libraries needed to compile CRPropa -------------------------------
+c-compiler = "*"
+cxx-compiler = "*"
+fortran-compiler = "*"       # SOPHIA is written in Fortran
+cmake = ">=3.18"
+ninja = "*"
+swig = ">=4.1,<4.4"         # SWIG 4.4+ dropped the PyString_/PyInt_ macros CRPropa 3.3.1 still uses
+pkg-config = "*"
+git = "*"
+zlib = "*"
+fftw = "*"                   # single-precision FFTW is required for SimpleGridTurbulence
+hdf5 = "*"
+muparser = "*"
+
+[target.osx-arm64.dependencies]
+llvm-openmp = "*"            # OpenMP runtime for clang on macOS
+
+[target.linux-64.dependencies]
+gperftools = "*"             # tcmalloc, optional speed-up on Linux
+
+[pypi-dependencies]
+ebltable = "*"
+elfdannagalac = { path = ".", editable = true }
+
+[activation.env]
+CRPROPA_VERSION = "3.3.1"
+CRPROPA_DATA_PATH = "$CONDA_PREFIX/share/crpropa"
+
+[tasks]
+build-crpropa = { cmd = "bash scripts/build_crpropa.sh", description = "Compile and install CRPropa into the pixi environment" }
+test-crpropa = { cmd = "ctest --test-dir .pixi/crpropa-build --output-on-failure --repeat until-pass:3", description = "Run CRPropa's own test suite" }
+check = { cmd = "python -c 'import crpropa, elfdannagalac; print(\"CRPropa\", crpropa.g_GIT_DESC, \"data\", crpropa.CRPROPA_DATA_VERSION); print(\"elfdannagalac OK\")'", description = "Check that everything imports" }
